@@ -39,7 +39,7 @@ Wang et al. also compare the device to calcium dynamics in a biological synapse:
 
 ## 1.4 The relaxation time τ
 
-The rate of forgetting is described by a single time constant, τ. After one τ without pulses, a fraction $e^{-1} \approx 36.8\%$ of the state remains; after two, about 13.5 %; after five, less than 1 %.
+The rate of forgetting is described by a single time constant, τ. After one τ without pulses, a fraction $e^{-1} \approx 0.368$ (36.8 %) of the state remains; after two, about 13.5 %; after five, less than 1 %.
 
 Midya et al. do not report τ directly. We estimate **τ ≈ 100 µs** from their measurements: the device state survives the 100 µs gaps between pulses, and has largely relaxed by their delayed read about 300 µs later. This value is an estimate and is treated as such throughout the project.
 

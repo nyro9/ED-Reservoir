@@ -25,7 +25,7 @@ In *physical* reservoir computing, the dynamics of a physical device play the ro
 
 The camera has 128 × 128 pixels and reports two polarities (brightness increase, ON, and decrease, OFF). The pixels are grouped into a 16 × 16 grid of 8 × 8 blocks, and each block is given one device per polarity. With $p = 0$ for OFF and $p = 1$ for ON:
 
-$$d(x, y, p) = \left\lfloor \frac{y}{8} \right\rfloor \cdot 16 + \left\lfloor \frac{x}{8} \right\rfloor + 256\,p$$
+$$d(x, y, p) = \left\lfloor \frac{y}{8} \right\rfloor \cdot 16 + \left\lfloor \frac{x}{8} \right\rfloor + 256 p$$
 
 This gives 16 × 16 × 2 = **512 devices**: OFF events go to devices 0–255 and ON events to devices 256–511. For example, an ON event at pixel (50, 25) goes to device 3 · 16 + 6 + 256 = 310.
 
@@ -53,7 +53,7 @@ The simulation is event-driven and compiled with numba. When an event arrives, o
 
 Reading does not change the device state, so the 512 states can be read several times. We use **K = 4** reads, at one quarter, one half and three quarters of the clip, and at the end:
 
-$$\mathbf{x} = \big[\,\mathbf{w}(0.25),\ \mathbf{w}(0.5),\ \mathbf{w}(0.75),\ \mathbf{w}(1)\,\big] \in \mathbb{R}^{2048}$$
+$$\mathbf{x} = \big[ \mathbf{w}(0.25), \mathbf{w}(0.5), \mathbf{w}(0.75), \mathbf{w}(1) \big] \in \mathbb{R}^{2048}$$
 
 The earlier reads retain information about motion that has decayed by the end of the clip.
 
@@ -79,13 +79,13 @@ The classifier is the only trained component.
 $$z_j = \frac{x_j - \mu_j}{\sigma_j}$$
 
 2. **Class scores.** Each of the 10 classes receives a weighted sum:
-$$s_k = b_k + \sum_{j=1}^{2048} W_{k,j}\, z_j$$
+$$s_k = b_k + \sum_{j=1}^{2048} W_{k,j} z_j$$
 
 3. **Probabilities.** The softmax function converts the scores into probabilities:
 $$P(k \mid \mathbf{x}) = \frac{e^{s_k}}{\sum_{m=1}^{10} e^{s_m}}$$
 
 4. **Training.** The weights are chosen to make the correct class probable on the training clips, with a penalty on large weights (multinomial logistic regression with L2 regularisation):
-$$\min_{W,\,b}\;\; \frac{1}{2}\lVert W \rVert^2 + C \sum_{\text{clips}} -\log P(y \mid \mathbf{x})$$
+$$\min_{W, b} \frac{1}{2}\lVert W \rVert^2 + C \sum_{\text{clips}} -\log P(y \mid \mathbf{x})$$
 
 The regularisation strength $C$ is chosen using only the training clips, by a further cross-validation inside each training set (nested cross-validation), so the test clips are never used for any choice. In hardware, step 2 is a vector–matrix multiplication, which a second, non-volatile memristor array could perform. Code: [`reservoir_rc/readout.py`](../reservoir_rc/readout.py).
 
@@ -101,7 +101,7 @@ To determine whether the device itself contributes, it is replaced by software f
 | Log count | $\log(1 + n)$ | no | compressive |
 | Time since last event | $e^{-(T - t_{\text{last}})/\tau}$ | last event only | no |
 | Fading counter (leaky integrator) | $\sum_i e^{-(T - t_i)/\tau}$ | yes | no |
-| **Memristor** | $a \sum_i (1-a)^{m_i}\, e^{-(T - t_i)/\tau}$ | yes | **yes** |
+| **Memristor** | $a \sum_i (1-a)^{m_i} e^{-(T - t_i)/\tau}$ | yes | **yes** |
 
 Interpretation:
 - If the **memristor outperforms the fading counter**, saturation (the device physics) adds information.

@@ -13,7 +13,7 @@ Each device is described by a single **state** $w$, the degree to which the silv
 
 The conductance is taken to vary linearly between these two limits:
 
-$$G(w) = G_{\text{off}} + w\,(G_{\text{on}} - G_{\text{off}}), \qquad \frac{G_{\text{on}}}{G_{\text{off}}} \approx 10^5$$
+$$G(w) = G_{\text{off}} + w (G_{\text{on}} - G_{\text{off}}), \qquad \frac{G_{\text{on}}}{G_{\text{off}}} \approx 10^5$$
 
 Since $G$ is linear in $w$, the current measured at a small fixed read voltage gives $w$ directly. The rest of the project therefore works with $w$.
 
@@ -21,7 +21,7 @@ Since $G$ is linear in $w$, the current measured at a small fixed read voltage g
 
 Two processes change $w$:
 
-$$\frac{dw}{dt} \;=\; \underbrace{r(V)\,(1 - w)}_{\text{growth}} \;-\; \underbrace{\frac{w}{\tau}}_{\text{dissolving}}$$
+$$\frac{dw}{dt} = r(V) (1 - w) - \frac{w}{\tau}$$
 
 - **Growth** is proportional to the part of the filament that is still missing, $1 - w$. A nearly complete filament can grow very little further, which produces **saturation**. The rate $r(V)$ depends on the applied voltage (Section 2.7).
 - **Dissolution** is proportional to the part that exists, $w$, with time constant $\tau$. This produces **fading memory**.
@@ -32,7 +32,7 @@ Both terms are first-order kinetics. This is the simplest assumption consistent 
 
 With no applied voltage, the growth rate is negligible ($r \approx 0$) and only dissolution remains:
 
-$$\frac{dw}{dt} = -\frac{w}{\tau} \quad\Longrightarrow\quad w(t + \Delta t) = w(t)\,e^{-\Delta t/\tau}$$
+$$\frac{dw}{dt} = -\frac{w}{\tau} \quad\Longrightarrow\quad w(t + \Delta t) = w(t) e^{-\Delta t/\tau}$$
 
 This solution is exact, so no numerical time-stepping is needed. After $\Delta t = \tau$ the state is multiplied by $e^{-1} \approx 0.368$. In the code this is the function `relax()`.
 
@@ -42,11 +42,11 @@ Filament relaxation is sometimes described better by a stretched exponential, $w
 
 A pulse of voltage $V$ and width $\Delta p$ is short compared with $\tau$, so dissolution during the pulse can be neglected. Then
 
-$$\frac{dw}{dt} \approx r(V)\,(1 - w) \quad\Longrightarrow\quad 1 - w_{\text{after}} = (1 - w_{\text{before}})\,e^{-r(V)\,\Delta p}$$
+$$\frac{dw}{dt} \approx r(V) (1 - w) \quad\Longrightarrow\quad 1 - w_{\text{after}} = (1 - w_{\text{before}}) e^{-r(V) \Delta p}$$
 
 Rearranging gives the pulse rule:
 
-$$\boxed{\;w_{\text{after}} = w_{\text{before}} + a\,(1 - w_{\text{before}}), \qquad a = 1 - e^{-r(V)\,\Delta p}\;}$$
+$$ w_{\text{after}} = w_{\text{before}} + a (1 - w_{\text{before}}), \qquad a = 1 - e^{-r(V) \Delta p} $$
 
 Each pulse closes a fixed fraction $a$ of the remaining gap to 1. In the code this is the function `pulse()`. The **pulse strength** $a$ is therefore not an arbitrary parameter: it is determined by the voltage and width of the pulse.
 
@@ -65,25 +65,25 @@ The following closed-form results explain why the device is useful as a memory. 
 
 **Contribution of each event.** Starting from $w = 0$, with events at times $t_1 < t_2 < \dots < t_n$ and a reading at time $T$:
 
-$$w(T) \;=\; a \sum_{i=1}^{n} (1 - a)^{\,m_i}\; e^{-(T - t_i)/\tau}$$
+$$w(T) = a \sum_{i=1}^{n} (1 - a)^{ m_i} e^{-(T - t_i)/\tau}$$
 
 where $m_i$ is the number of events after event $i$. Each event contributes $a$, reduced by its age through $e^{-(T - t_i)/\tau}$ and by a factor $(1 - a)$ for every later event. This second factor is the effect of saturation, and it is the reason the order of events matters.
 
 **Two events.** For events at $t_1 < t_2$:
 
-$$w(T) = a\,e^{-(T-t_2)/\tau} + a(1-a)\,e^{-(T-t_1)/\tau}$$
+$$w(T) = a e^{-(T-t_2)/\tau} + a(1-a) e^{-(T-t_1)/\tau}$$
 
 The later event contributes fully and the earlier one contributes less. A counter, which records only the number of events, cannot distinguish the two orderings.
 
 **A rapid burst of $n$ pulses** (no time for relaxation):
 
-$$w = 1 - (1 - a)^n \qquad \text{versus} \qquad n\,a \text{ for a counter}$$
+$$w = 1 - (1 - a)^n \qquad \text{versus} \qquad n a \text{ for a counter}$$
 
 For example, with $a = 0.3$, five pulses give 0.83 rather than 1.5.
 
 **A regular pulse train** with spacing $\Delta$: the state just after each pulse approaches
 
-$$w^{*} = \frac{a}{1 - (1 - a)\,e^{-\Delta/\tau}} \quad < 1 \qquad\text{while a fading counter settles to}\qquad \frac{1}{1 - e^{-\Delta/\tau}}$$
+$$w^{*} = \frac{a}{1 - (1 - a) e^{-\Delta/\tau}} \quad < 1 \qquad\text{while a fading counter settles to}\qquad \frac{1}{1 - e^{-\Delta/\tau}}$$
 
 The fading counter grows without limit as the spacing decreases, whereas the device state stays below 1. A very active pixel region therefore cannot dominate the others.
 
@@ -106,11 +106,11 @@ The memristor combines both behaviours: it decays and it saturates. The experime
 
 To compute a current–voltage curve, the growth rate $r(V)$ must be specified. Both papers report **threshold switching** with a very steep turn-on, so an exponential form is used:
 
-$$r(V) = \frac{1}{\tau}\,e^{(|V| - V_{\text{th}})/V_0}, \qquad V_0 = \frac{10\ \text{mV}}{\ln 10} \approx 4.3\ \text{mV}$$
+$$r(V) = \frac{1}{\tau} e^{(|V| - V_{\text{th}})/V_0}, \qquad V_0 = \frac{10 \text{mV}}{\ln 10} \approx 4.3 \text{mV}$$
 
 - At $V = V_{\text{th}}$ the growth and dissolution rates are equal, and the steady state is $w = 1/2$. This defines the threshold in the model.
 - Each 10 mV above the threshold increases the growth rate by a factor of 10, matching the slope of about 10 mV per decade reported by Wang et al.
-- The current is $I = G(w)\,V$, limited by the compliance current.
+- The current is $I = G(w) V$, limited by the compliance current.
 
 The full equation is integrated through triangular voltage sweeps with a 20 ns time step, applying the dissolution and growth terms exactly in turn within each step.
 
