@@ -1,0 +1,24 @@
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme.light]
+primaryColor = "#15171C"
+backgroundColor = "#ECEEF0"
+secondaryBackgroundColor = "#E2E5E9"
+textColor = "#15171C"
+borderColor = "#D3D7DC"
+baseRadius = "12px"
+
+[theme.dark]
+primaryColor = "#E9ECF1"
+backgroundColor = "#15171C"
+secondaryBackgroundColor = "#1E2128"
+textColor = "#E9ECF1"
+borderColor = "#2C3038"
+baseRadius = "12px"
+
+[server]
+headless = false

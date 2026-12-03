@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.nbi
+*.nbc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+.DS_Store
+._*
+
+data/*
+!data/README.md
+results/*.npz
+results/_lab_run.log
+launch/tools/

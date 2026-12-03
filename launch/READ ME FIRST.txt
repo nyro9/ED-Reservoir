@@ -1,0 +1,29 @@
+AFTERGLOW: how to start it on any laptop
+
+1. Copy the whole ED-Reservoir folder onto the drive, next to the dataset folder CIFAR10-DVS
+   (or next to the class zips themselves).
+   Leave out data/ and results/*.npz: they are large and not needed.
+2. Plug the drive into the laptop.
+3. Open ED-Reservoir/launch and double-click:
+     Mac:      Start Afterglow (Mac).command
+     Windows:  Start Afterglow (Windows).bat
+     Linux:    bash launch/start-afterglow-linux.sh
+4. Afterglow opens in the laptop's web browser. It runs only on that laptop; nothing goes online.
+
+First time on a new laptop: it needs internet once and takes a few minutes (it downloads Python and its
+libraries, about 400 MB, into the laptop's own cache). Every start after that is quick and works offline.
+
+Nothing is installed system-wide. To remove it from a laptop later, delete the uv folder in that laptop's
+cache (Mac: ~/.cache/uv, Windows: %LOCALAPPDATA%\uv).
+
+If the Mac says the file was "Not Opened" / "Apple could not verify": click Done (NOT Move to Bin).
+Then open Terminal and run this once (it clears the "downloaded from internet" tag on the whole folder):
+     xattr -dr com.apple.quarantine /Volumes/<drive>/ED-Reservoir
+Or: System Settings > Privacy & Security > scroll down > Open Anyway.
+If Windows shows "Windows protected your PC": click More info, then Run anyway.
+
+Afterglow finds the dataset by itself. If it doesn't, type the drive's path in the Dataset box
+(for example /Volumes/<drive> on a Mac, E:\ on Windows).
+
+The tools/ folder holds uv for each kind of laptop. It is not in git; if it is missing, the launchers use
+a uv installed on the laptop instead.
